@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Danh sách</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: url("background.jpg") no-repeat center/cover fixed;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 40px auto;
+  background: rgba(255,255,255,0.95);
+  padding: 20px;
+}
+
+input {
+  padding:10px;
+  width:100%;
+  margin-bottom:15px;
+}
+
+table {
+  width:100%;
+  border-collapse: collapse;
+}
+
+th,td {
+  border:1px solid #ccc;
+  padding:8px;
+  text-align:center;
+}
+
+th {
+  background:red;
+  color:white;
+}
+
+tr:hover {
+  background:#f5f5f5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>DANH SÁCH ĐĂNG KÝ</h2>
+
+<input id="search" placeholder="Tìm tên...">
+
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Tên</th>
+<th>Năm sinh</th>
+<th>Giới tính</th>
+<th>Lứa</th>
+<th>Nội dung</th>
+<th>Hạng</th>
+<th>Đai</th>
+</tr>
+</thead>
+<tbody id="body"></tbody>
+</table>
+
+<button onclick="location.href='index.html'">Quay lại</button>
+
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzr7aolOFfLDzuqM-lKLnR5C7XknMNiHlOMEl0DWRNILdU7nQfve20xRrOVkWf66mcb/exec";
+
+let data = [];
+
+fetch(API)
+.then(r=>r.json())
+.then(d=>{
+  data = d;
+  render();
+});
+
+const search = document.getElementById("search");
+search.oninput = render;
+
+function render(){
+  const key = search.value.toLowerCase();
+  const body = document.getElementById("body");
+  body.innerHTML = "";
+
+  data
+  .filter(p => !key || (p["Họ và Tên"] && p["Họ và Tên"].toLowerCase().includes(key)))
+  .forEach((p,i)=>{
+    body.innerHTML += `
+    <tr>
+      <td>${i+1}</td>
+      <td>${p["Họ và Tên"] || ""}</td>
+      <td>${p["Năm sinh"] || ""}</td>
+      <td>${p["Giới Tính"] || ""}</td>
+      <td>${p["Lứa Tuổi"] || ""}</td>
+      <td>${p["Nội Dung"] || ""}</td>
+      <td>${p["Hạng Cân"] || ""}</td>
+      <td>${p["Cấp đai"] || ""}</td>
+    </tr>`;
+  });
+}
+</script>
+
+</body>
+</html>

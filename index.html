@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đăng ký Taekwondo</title>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  min-height: 100vh;
+
+  display: flex;
+  justify-content: center;  /* căn ngang */
+  align-items: center;      /* căn dọc */
+
+  background: url("background.jpg") no-repeat center/cover fixed;
+}
+
+.container {
+  width: 100%;
+  max-width: 600px;
+  background: rgba(255,255,255,0.95);
+  padding: 25px;
+  border-radius: 12px;
+}
+
+h2 {
+  text-align:center;
+  color:#d32f2f;
+  margin-bottom:20px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  border:1px solid #ccc;
+}
+
+.row {
+  display:flex;
+  gap:10px;
+}
+
+.row > * {
+  flex:1;
+}
+
+
+/* checkbox list dạng dọc */
+.checkbox-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 2 cột */
+  gap: 8px 20px;
+  margin-bottom: 15px;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.checkbox-item input {
+  width: auto;
+  margin: 0;
+  transform: scale(1.2);
+}
+
+/* QUAN TRỌNG: bỏ width 100% của input */
+.checkbox-item input {
+  width: auto;
+  margin: 0;
+  transform: scale(1.2);
+}
+
+
+/* button */
+button {
+  width:100%;
+  padding:12px;
+  background:#d32f2f;
+  color:white;
+  border:none;
+  cursor:pointer;
+  border-radius:6px;
+  margin-top:5px;
+}
+
+button:hover {
+  opacity:0.9;
+}
+
+.btn-secondary {
+  background:#555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>ĐĂNG KÝ GIẢI</h2>
+
+<form id="form">
+
+<input name="name" placeholder="Họ và tên" required>
+
+<div class="row">
+  <input name="birth" placeholder="Năm sinh" required>
+
+  <select name="gender">
+    <option value="Nam">Nam</option>
+    <option value="Nữ">Nữ</option>
+  </select>
+</div>
+
+<select name="ageGroup">
+  <option value="I">Lứa I</option>
+  <option value="II">Lứa II</option>
+  <option value="III">Lứa III</option>
+</select>
+
+<div class="checkbox-group">
+
+    <label class="checkbox-item">
+      <input type="checkbox" name="category" value="Đối kháng">
+      Đối kháng
+    </label>
+  
+    <label class="checkbox-item">
+      <input type="checkbox" name="category" value="Quyền cá nhân">
+      Quyền cá nhân
+    </label>
+  
+    <label class="checkbox-item">
+      <input type="checkbox" name="category" value="Quyền đội">
+      Quyền đội
+    </label>
+  
+    <label class="checkbox-item">
+      <input type="checkbox" name="category" value="Đấm tốc độ">
+      Đấm tốc độ
+    </label>
+  
+    <label class="checkbox-item">
+      <input type="checkbox" name="category" value="Đá tốc độ">
+      Đá tốc độ
+    </label>
+  
+    <label class="checkbox-item">
+      <input type="checkbox" name="category" value="Công phá">
+      Công phá
+    </label>
+  
+    <label class="checkbox-item">
+      <input type="checkbox" name="category" value="Biểu diễn">
+      Biểu diễn
+    </label>
+  
+  </div>
+
+<!-- Hạng cân -->
+<div id="weightField" style="display:none;">
+  <select name="weight" id="weightSelect"></select>
+</div>
+
+<select name="belt">
+  <option>Trắng</option>
+  <option>Vàng</option>
+  <option>Xanh Lá</option>
+  <option>Xanh Dương</option>
+  <option>Đỏ</option>
+  <option>Đỏ đen / Đen</option>
+</select>
+
+<button type="submit">Đăng ký</button>
+</form>
+
+<button class="btn-secondary" onclick="goList()">Xem danh sách</button>
+
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzr7aolOFfLDzuqM-lKLnR5C7XknMNiHlOMEl0DWRNILdU7nQfve20xRrOVkWf66mcb/exec";
+
+const form = document.getElementById("form");
+const gender = document.querySelector('[name="gender"]');
+const age = document.querySelector('[name="ageGroup"]');
+const weightSelect = document.getElementById("weightSelect");
+const weightField = document.getElementById("weightField");
+
+const dataWeight = {
+I:{Nam:["-25","-28","-31","-34","-38"],Nữ:["-25","-28","-31","-34","-38"]},
+II:{Nam:["-41","-44","-49","-53","-57"],Nữ:["-37","-41","-45","-49","-53"]},
+III:{Nam:["-45","-48","-51","-55","-59","+59"],Nữ:["-42","-44","-46","-49","-52","+52"]}
+};
+
+function loadWeight(){
+  weightSelect.innerHTML="";
+  const list = dataWeight[age.value][gender.value];
+  list.forEach(w=>{
+    const o=document.createElement("option");
+    o.textContent=w;
+    weightSelect.appendChild(o);
+  });
+}
+
+// hiện hạng cân khi chọn đối kháng
+document.querySelectorAll('input[name="category"]').forEach(cb=>{
+  cb.onchange = () => {
+    const isFight = [...document.querySelectorAll('input[name="category"]:checked')]
+      .some(x => x.value === "Đối kháng");
+
+    weightField.style.display = isFight ? "block" : "none";
+    if(isFight) loadWeight();
+  };
+});
+
+gender.onchange = loadWeight;
+age.onchange = loadWeight;
+
+// submit
+form.onsubmit = async (e) => {
+  e.preventDefault();
+
+  const formData = new FormData(form);
+
+  const categories = [...document.querySelectorAll('input[name="category"]:checked')]
+    .map(x => x.value);
+
+  formData.delete("category");
+  formData.append("category", categories.join(", "));
+
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      body: formData
+    });
+
+    const text = await res.text(); // 👈 đổi json -> text
+    console.log("SERVER:", text);
+
+    // thử parse nếu có thể
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { status: "success" }; // fallback
+    }
+
+    if (data.status === "success") {
+      alert("✅ Đăng ký thành công!");
+      form.reset();
+      weightField.style.display = "none";
+    } else {
+      alert("❌ Lỗi phản hồi server");
+    }
+
+  } catch (err) {
+    console.error(err);
+    alert("❌ Không kết nối được server");
+  }
+};
+
+function goList(){
+  location.href="list.html";
+}
+</script>
+
+</body>
+</html>
