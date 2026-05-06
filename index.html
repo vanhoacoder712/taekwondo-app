@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Đăng ký Taekwondo</title>
 
 <style>
@@ -12,10 +13,11 @@ body {
   min-height: 100vh;
 
   display: flex;
-  justify-content: center;  
-  align-items: center;     
+  justify-content: center;  /* căn ngang */
+  align-items: center;      /* căn dọc */
 
-  background: url("background.jpg") no-repeat center/cover fixed;
+  background: url("background.jpg") no-repeat center center;
+  background-size: cover;
 }
 
 .container {
@@ -53,7 +55,7 @@ input, select {
 
 .checkbox-group {
   display: grid;
-  grid-template-columns: 1fr 1fr; /* 2 cột */
+  grid-template-columns: 1fr 1fr;
   gap: 8px 20px;
   margin-bottom: 15px;
 }
@@ -98,13 +100,54 @@ button:hover {
 .btn-secondary {
   background:#555;
 }
+
+/* MOBILE */
+@media (max-width: 600px) {
+
+.container {
+  margin: 10px;
+  padding: 15px;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+input, select {
+  font-size: 14px;
+  padding: 8px;
+}
+
+.row {
+  flex-direction: column; 
+}
+
+
+.checkbox-group {
+  grid-template-columns: 1fr 1fr;
+}
+
+button {
+  font-size: 14px;
+  padding: 14px;
+}
+
+@media (max-width: 600px) {
+  body {
+    align-items: flex-start; 
+    padding-top: 20px;
+
+    background-position: top;
+  }
+}
+}
 </style>
 </head>
 
 <body>
 
 <div class="container">
-<h2>ĐĂNG KÝ THAM GIA</h2>
+<h2>ĐĂNG KÝ GIẢI</h2>
 
 <form id="form">
 
