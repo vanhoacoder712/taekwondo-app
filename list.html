@@ -1,123 +1,222 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head>
-<meta charset="UTF-8">
-<title>Danh sách</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Danh sách</title>
 
-<style>
-body {
-  font-family: Arial;
-  background: url("background.jpg") no-repeat center/cover fixed;
-}
+    <style>
+      body {
+        font-family: Arial;
+        margin: 0;
+        background: url("background.jpg") no-repeat center/cover;
+      }
 
-.container {
-  max-width: 1000px;
-  margin: 40px auto;
-  background: rgba(255,255,255,0.95);
-  padding: 20px;
-}
+      /* container */
+      .container {
+        max-width: 1000px;
+        margin: 20px auto;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 15px;
+      }
 
-input {
-  padding:10px;
-  width:100%;
-  margin-bottom:15px;
-}
+      /* search */
+      input {
+        padding: 10px;
+        width: 100%;
+        margin-bottom: 15px;
+      }
 
-table {
-  width:100%;
-  border-collapse: collapse;
-}
+      /* table */
+      .table-wrap {
+        overflow-x: auto;
+      }
 
-th,td {
-  border:1px solid #ccc;
-  padding:8px;
-  text-align:center;
-}
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
 
-th {
-  background:red;
-  color:white;
-}
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 8px;
+        text-align: center;
+      }
 
-tr:hover {
-  background:#f5f5f5;
-}
+      th {
+        background: red;
+        color: white;
+      }
 
-@media (max-width: 600px) {
-  table {
-    font-size: 12px;
-  }
-}
-</style>
-</head>
+      tr:hover {
+        background: #f5f5f5;
+      }
 
-<body>
+      /* pagination */
+      #pagination {
+        margin-top: 10px;
+        text-align: center;
+      }
 
-<div class="container">
-<h2>DANH SÁCH ĐĂNG KÝ</h2>
+      #pagination button {
+        margin: 3px;
+        padding: 6px 10px;
+        border: none;
+        background: #ddd;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+      #pagination button:hover {
+        background: #bbb;
+      }
 
-<input id="search" placeholder="Tìm tên...">
-<div style="overflow-x: auto;">
-  <table>
-    <thead>
+      #pagination button.active {
+        background: red;
+        color: white;
+      }
+
+      /* mobile */
+      @media (max-width: 600px) {
+        table {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>DANH SÁCH ĐĂNG KÝ</h2>
+
+      <input id="search" placeholder="Tìm tên..." />
+
+      <div id="loading">Đang tải dữ liệu...</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Tên</th>
+              <th>Năm sinh</th>
+              <th>Giới tính</th>
+              <th>Lứa</th>
+              <th>Nội dung</th>
+              <th>Hạng</th>
+              <th>Đai</th>
+            </tr>
+          </thead>
+          <tbody id="body"></tbody>
+        </table>
+      </div>
+
+      <div id="pagination"></div>
+
+      <button onclick="location.href='index.html'">Quay lại</button>
+    </div>
+
+    <script>
+      const API =
+        "https://script.google.com/macros/s/AKfycbzr7aolOFfLDzuqM-lKLnR5C7XknMNiHlOMEl0DWRNILdU7nQfve20xRrOVkWf66mcb/exec";
+
+      let data = [];
+      let currentPage = 1;
+      const perPage = 20;
+
+      // load data
+      fetch(API)
+        .then((r) => r.json())
+        .then((d) => {
+          data = d;
+          document.getElementById("loading").style.display = "none";
+          render();
+        });
+
+      // search debounce
+      const search = document.getElementById("search");
+      let timeout;
+      search.oninput = () => {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => {
+          currentPage = 1;
+          render();
+        }, 300);
+      };
+
+      // render
+      function render() {
+        const key = search.value.toLowerCase();
+        const body = document.getElementById("body");
+
+        const filtered = data.filter(
+          (p) => !key || (p.name && p.name.toLowerCase().includes(key))
+        );
+
+        const start = (currentPage - 1) * perPage;
+        const pageData = filtered.slice(start, start + perPage);
+
+        const html = pageData
+          .map(
+            (p, i) => `
     <tr>
-    <th>STT</th>
-    <th>Tên</th>
-    <th>Năm sinh</th>
-    <th>Giới tính</th>
-    <th>Lứa</th>
-    <th>Nội dung</th>
-    <th>Hạng</th>
-    <th>Đai</th>
-    </tr>
-    </thead>
-    <tbody id="body"></tbody>
-    </table>
+  <td>${i + 1}</td>
+  <td>${p["Họ và Tên"] || ""}</td>
+  <td>${p["Năm sinh"] || ""}</td>
+  <td>${p["Giới Tính"] || ""}</td>
+  <td>${p["Lứa Tuổi"] || ""}</td>
+  <td>${p["Nội Dung"] || ""}</td>
+  <td>${p["Hạng Cân"] || ""}</td>
+  <td>${p["Cấp đai"] || ""}</td>
+</tr>
+  `
+          )
+          .join("");
 
-</div>
+        body.innerHTML = html;
 
+        renderPagination(filtered.length);
+      }
 
-<button onclick="location.href='index.html'">Quay lại</button>
+      // pagination
+      function renderPagination(total) {
+        const totalPage = Math.ceil(total / perPage);
+        const div = document.getElementById("pagination");
 
-</div>
+        let html = "";
 
-<script>
-const API = "https://script.google.com/macros/s/AKfycbzr7aolOFfLDzuqM-lKLnR5C7XknMNiHlOMEl0DWRNILdU7nQfve20xRrOVkWf66mcb/exec";
+        // nút PREV
+        if (currentPage > 1) {
+          html += `<button onclick="goPage(${
+            currentPage - 1
+          })">« Prev</button>`;
+        }
 
-let data = [];
+        // số trang
+        for (let i = 1; i <= totalPage; i++) {
+          html += `<button class="${
+            i === currentPage ? "active" : ""
+          }" onclick="goPage(${i})">${i}</button>`;
+        }
 
-fetch(API)
-.then(r=>r.json())
-.then(d=>{
-  data = d;
-  render();
-});
+        // nút NEXT
+        if (currentPage < totalPage) {
+          html += `<button onclick="goPage(${
+            currentPage + 1
+          })">Next »</button>`;
+        }
 
-const search = document.getElementById("search");
-search.oninput = render;
+        div.innerHTML = html;
+      }
 
-function render(){
-  const key = search.value.toLowerCase();
-  const body = document.getElementById("body");
-  body.innerHTML = "";
+      function goPage(p) {
+        const totalPage = Math.ceil(data.length / perPage);
 
-  data
-  .filter(p => !key || (p["Họ và Tên"] && p["Họ và Tên"].toLowerCase().includes(key)))
-  .forEach((p,i)=>{
-    body.innerHTML += `
-    <tr>
-      <td>${i+1}</td>
-      <td>${p["Họ và Tên"] || ""}</td>
-      <td>${p["Năm sinh"] || ""}</td>
-      <td>${p["Giới Tính"] || ""}</td>
-      <td>${p["Lứa Tuổi"] || ""}</td>
-      <td>${p["Nội Dung"] || ""}</td>
-      <td>${p["Hạng Cân"] || ""}</td>
-      <td>${p["Cấp đai"] || ""}</td>
-    </tr>`;
-  });
-}
-</script>
+        if (p < 1 || p > totalPage) return;
 
-</body>
+        currentPage = p;
+        render();
+      }
+    </script>
+  </body>
 </html>
