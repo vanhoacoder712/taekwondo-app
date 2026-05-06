@@ -9,7 +9,7 @@
       body {
         font-family: Arial;
         margin: 0;
-        background: url("background.jpg") no-repeat center/cover;
+        background: linear-gradient(135deg, #ffe5e5, #fff);
       }
 
       /* container */
@@ -17,16 +17,33 @@
         max-width: 1000px;
         margin: 20px auto;
         background: rgba(255, 255, 255, 0.95);
+        background: white;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         padding: 15px;
       }
 
       /* search */
       input {
         padding: 10px;
-        width: 100%;
-        margin-bottom: 15px;
+        width: 99%;
+        margin-bottom: 20px;
       }
+      .filter-bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr; 
+  gap: 10px;
+  margin-bottom: 15px;
+}
 
+.filter-bar input,
+.filter-bar select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box; 
+}
       /* table */
       .table-wrap {
         overflow-x: auto;
@@ -81,6 +98,9 @@
         table {
           font-size: 12px;
         }
+        .filter-bar {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
@@ -89,7 +109,26 @@
     <div class="container">
       <h2>DANH SÁCH ĐĂNG KÝ</h2>
 
-      <input id="search" placeholder="Tìm tên..." />
+      <div class="filter-bar">
+        <input id="search" placeholder="Tìm tên..." />
+
+        <select id="genderFilter">
+          <option value="">Giới tính</option>
+          <option value="Nam">Nam</option>
+          <option value="Nữ">Nữ</option>
+        </select>
+
+        <select id="categoryFilter">
+          <option value="">Nội dung</option>
+          <option value="Đối kháng">Đối kháng</option>
+          <option value="Quyền cá nhân">Quyền cá nhân</option>
+          <option value="Quyền đội">Quyền đội</option>
+          <option value="Đấm tốc độ">Đấm tốc độ</option>
+          <option value="Đá tốc độ">Đá tốc độ</option>
+          <option value="Công phá">Công phá</option>
+          <option value="Biểu diễn">Biểu diễn</option>
+        </select>
+      </div>
 
       <div id="loading">Đang tải dữ liệu...</div>
 
@@ -143,34 +182,62 @@
           render();
         }, 300);
       };
+      document.getElementById("genderFilter").onchange = () => {
+        currentPage = 1;
+        render();
+      };
+
+      document.getElementById("categoryFilter").onchange = () => {
+        currentPage = 1;
+        render();
+      };
 
       // render
       function render() {
         const key = search.value.toLowerCase();
+        const gender = document.getElementById("genderFilter").value;
+        const category = document.getElementById("categoryFilter").value;
+
         const body = document.getElementById("body");
 
-        const filtered = data.filter(
-          (p) => !key || (p.name && p.name.toLowerCase().includes(key))
-        );
+        const filtered = data.filter((p) => {
+          // hỗ trợ cả key tiếng Anh và tiếng Việt
+          const name = p.name || p["Họ và Tên"] || "";
+          const genderVal = p.gender || p["Giới Tính"] || "";
+          const categoryVal = p.category || p["Nội Dung"] || "";
+
+          return (
+            (!key || name.toLowerCase().includes(key)) &&
+            (!gender || genderVal === gender) &&
+            (!category || categoryVal.includes(category))
+          );
+        });
 
         const start = (currentPage - 1) * perPage;
         const pageData = filtered.slice(start, start + perPage);
 
         const html = pageData
-          .map(
-            (p, i) => `
+          .map((p, i) => {
+            const name = p.name || p["Họ và Tên"] || "";
+            const birth = p.birth || p["Năm sinh"] || "";
+            const genderVal = p.gender || p["Giới Tính"] || "";
+            const age = p.ageGroup || p["Lứa Tuổi"] || "";
+            const categoryVal = p.category || p["Nội Dung"] || "";
+            const weight = p.weight || p["Hạng Cân"] || "";
+            const belt = p.belt || p["Cấp đai"] || "";
+
+            return `
     <tr>
-  <td>${i + 1}</td>
-  <td>${p["Họ và Tên"] || ""}</td>
-  <td>${p["Năm sinh"] || ""}</td>
-  <td>${p["Giới Tính"] || ""}</td>
-  <td>${p["Lứa Tuổi"] || ""}</td>
-  <td>${p["Nội Dung"] || ""}</td>
-  <td>${p["Hạng Cân"] || ""}</td>
-  <td>${p["Cấp đai"] || ""}</td>
-</tr>
-  `
-          )
+      <td>${start + i + 1}</td>
+      <td>${name}</td>
+      <td>${birth}</td>
+      <td>${genderVal}</td>
+      <td>${age}</td>
+      <td>${categoryVal}</td>
+      <td>${weight}</td>
+      <td>${belt}</td>
+    </tr>`;
+          })
           .join("");
 
         body.innerHTML = html;
