@@ -16,16 +16,17 @@ body {
   justify-content: center;  /* căn ngang */
   align-items: center;      /* căn dọc */
 
-  background: url("background.jpg") no-repeat center center;
+  background: linear-gradient(135deg, #ffe5e5, #fff);
   background-size: cover;
 }
 
 .container {
   width: 100%;
   max-width: 600px;
-  background: rgba(255,255,255,0.95);
   padding: 25px;
   border-radius: 12px;
+  background: white;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
 }
 
 h2 {
@@ -139,6 +140,10 @@ button {
 
     background-position: top;
   }
+  .container {
+  background: white;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
 }
 }
 </style>
@@ -317,3 +322,4 @@ function goList(){
 
 </body>
 </html>
+
